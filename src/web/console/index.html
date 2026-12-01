@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="dark light" />
+    <script>
+      (function () {
+        try {
+          var params = new URLSearchParams(window.location.search);
+          var injected = window.ariaTheme && window.ariaTheme.mode;
+          var value = params.get("theme") || injected || "system";
+          if (value !== "dark" && value !== "light" && value !== "system") value = "system";
+          var dark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+          document.documentElement.dataset.theme = value === "system" ? (dark ? "dark" : "light") : value;
+          document.documentElement.dataset.themeSource = value === "system" ? "system" : "flag";
+        } catch (error) {
+          document.documentElement.dataset.theme = "dark";
+          document.documentElement.dataset.themeSource = "system";
+        }
+      })();
+    </script>
+    <style>html[data-theme=dark]{background:#0b0b0c}html[data-theme=light]{background:#e5e3df}</style>
+    <link rel="icon" type="image/svg+xml" href="/console/aria.svg" />
+    <title>Aria</title>
+    <script type="module" crossorigin src="/console/assets/index-BEwqM-l9.js"></script>
+    <link rel="stylesheet" crossorigin href="/console/assets/index-DKKpNOT8.css">
+  </head>
+  <body>
+    <div id="root"></div>
+  </body>
+</html>

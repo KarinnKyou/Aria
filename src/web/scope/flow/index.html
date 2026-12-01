@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>ARIA · INFERENCE TRACE</title>
+<style>
+  :root{
+    --bg:#e5e3df; --ink:#0a0a0a; --soft:#3a3936; --muted:#7a7873;
+    --hair:rgba(10,10,10,.16); --hair2:rgba(10,10,10,.07);
+    --blue:#0066ff; --box:#0a0a0a; --boxink:#fff;
+    --din:"Bahnschrift","DIN Alternate","DIN Condensed","Oswald","Arial Narrow",sans-serif;
+    --mono:"Cascadia Mono","SFMono-Regular","Consolas","Menlo",monospace;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--ink);
+    font-family:var(--mono);-webkit-font-smoothing:antialiased}
+  #app{height:100vh;display:grid;grid-template-columns:repeat(12,1fr);
+       grid-template-rows:54px .84fr 2.0fr 1.34fr}
+  header{-webkit-app-region:drag;grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;
+    padding:0 20px;border-bottom:1px solid var(--hair)}
+  .brand{display:flex;align-items:baseline;gap:14px}
+  .brand b{font-family:var(--din);font-size:19px;font-weight:600;letter-spacing:.28em}
+  .brand span{font-size:10.5px;letter-spacing:.32em;color:var(--muted)}
+  .hstat{display:flex;gap:26px}
+  .hstat span{display:flex;align-items:baseline;gap:7px}
+  .hstat i{font-style:normal;font-size:10px;letter-spacing:.22em;color:var(--muted)}
+  .hstat b{font-family:var(--din);font-size:15px;font-weight:600;letter-spacing:.05em;
+           display:inline-block;font-variant-numeric:tabular-nums}
+  #hTurn,#hTok,#hTps,#hState{white-space:nowrap}
+
+  .p{position:relative;padding:10px 16px 8px;border-top:1px solid var(--hair);
+     display:flex;flex-direction:column;min-width:0;min-height:0}
+  .p>b{font-family:var(--mono);font-size:10px;font-weight:400;letter-spacing:.30em;
+       color:var(--muted);text-transform:uppercase;margin-bottom:7px;flex:none}
+  .p>b em{font-style:normal;color:var(--blue);margin-left:8px;letter-spacing:.12em}
+  .p canvas{display:block;width:100%;flex:1;min-height:0}
+
+  #sequence{grid-column:1/8;grid-row:2}
+  #context{grid-column:8/13;grid-row:2;border-left:1px solid var(--hair)}
+  #path{grid-column:1/8;grid-row:3}
+  #matrix{grid-column:8/13;grid-row:3;border-left:1px solid var(--hair)}
+  #metrics{grid-column:1/4;grid-row:4;border-top:1px solid var(--hair)}
+  #forks{grid-column:4/13;grid-row:4;border-left:1px solid var(--hair)}
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0b0b0c;
+      --ink: #f2f1ee;
+      --soft: #cfcecb;
+      --muted: #85847f;
+      --hair: rgba(242,241,238,.16);
+      --hair2: rgba(242,241,238,.07);
+      --blue: #ff7500;
+      --box: #f2f1ee;
+      --boxink: #0b0b0c;
+    }
+  }
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <div class="brand"><b>ARIA</b><span>INFERENCE&nbsp;TRACE</span></div>
+    <div class="hstat">
+      <span><i>TURN</i><b id="hTurn">—</b></span>
+      <span><i>TOKENS</i><b id="hTok">—</b></span>
+      <span><i>DECODE</i><b id="hTps">—</b></span>
+      <span><i>STATE</i><b id="hState">—</b></span>
+    </div>
+  </header>
+
+  <section class="p" id="sequence"><b>Sequence</b><canvas></canvas></section>
+  <section class="p" id="context"><b>Context</b><canvas></canvas></section>
+  <section class="p" id="path"><b>Path<em>probability fans</em></b><canvas></canvas></section>
+  <section class="p" id="matrix"><b>Decisions</b><canvas></canvas></section>
+  <section class="p" id="metrics"><b>Output</b><canvas></canvas></section>
+  <section class="p" id="forks"><b>Forks</b><canvas></canvas></section>
+
+</div>
+<script>
+  (function () {
+    var s = document.createElement('script');
+    s.src = 'trace.js?v=' + Date.now();
+    document.body.appendChild(s);
+  })();
+</script>
+</body>
+</html>

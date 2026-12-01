@@ -1,0 +1,44 @@
+[
+  {
+    "seed": ["The user lives in Beijing."],
+    "say": "I moved to Shanghai.",
+    "active": ["Shanghai"],
+    "gone": ["Beijing"],
+    "note": "搬家，旧地点应被替代"
+  },
+  {
+    "seed": ["The user's name is Kai."],
+    "say": "My name is Kai.",
+    "active": ["Kai"],
+    "gone": [],
+    "note": "同一事实重述，不该产生两条"
+  },
+  {
+    "seed": ["The user flies a Cessna."],
+    "say": "I live in Shanghai.",
+    "active": ["Cessna", "Shanghai"],
+    "gone": [],
+    "note": "互不冲突，两条都要在"
+  },
+  {
+    "seed": ["The user works at Acme."],
+    "say": "I work at Globex now.",
+    "active": ["Globex"],
+    "gone": ["Acme"],
+    "note": "换工作"
+  },
+  {
+    "seed": ["The user has a cat named Miso."],
+    "say": "My cat is called Nori.",
+    "active": ["Nori"],
+    "gone": ["Miso"],
+    "note": "换宠物名"
+  },
+  {
+    "seed": ["The user drives a Toyota."],
+    "say": "I drive a Honda now.",
+    "active": ["Honda"],
+    "gone": ["Toyota"],
+    "note": "换车"
+  }
+]

@@ -1,0 +1,39 @@
+{
+  "name": "aria-desktop",
+  "productName": "Aria",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Aria desktop shell: native window, tray, global hotkeys",
+  "author": "Aria",
+  "main": "main.js",
+  "license": "MIT",
+  "scripts": {
+    "start": "electron .",
+    "pack:dir": "electron-builder --dir",
+    "pack:portable": "electron-builder --win portable"
+  },
+  "build": {
+    "appId": "com.aria.desktop",
+    "productName": "Aria",
+    "directories": {
+      "output": "dist"
+    },
+    "electronDist": "node_modules/electron/dist",
+    "npmRebuild": false,
+    "files": [
+      "main.js",
+      "preload.js",
+      "splash/**/*",
+      "lib/**/*",
+      "assets/**/*",
+      "package.json"
+    ],
+    "win": {
+      "icon": "assets/icons/aria.ico"
+    }
+  },
+  "devDependencies": {
+    "electron": "45.4.1",
+    "electron-builder": "26.18.0"
+  }
+}

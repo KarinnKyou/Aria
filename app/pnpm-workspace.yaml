@@ -1,0 +1,11 @@
+# pnpm 11 moved build approval out of package.json. electron-winstaller is only
+# pulled in by electron-builder's Squirrel target; approving its script keeps
+# `pnpm install` exit code 0 for future contributors.
+allowBuilds:
+  electron-winstaller: true
+
+# Without this pnpm keeps its store on the root of the project's drive
+# (D:\.pnpm-store), outside the repository and outside var/. Pinning it here
+# matches frontend/ so both projects share one store inside var/, which is
+# already ignored by git.
+storeDir: ../var/pnpm-store

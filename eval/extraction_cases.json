@@ -1,0 +1,110 @@
+[
+  {
+    "text": "My name is Kai and I live in Shanghai.",
+    "want": ["Kai", "Shanghai"],
+    "forbid": [],
+    "note": "两个事实"
+  },
+  {
+    "text": "I work as a backend engineer.",
+    "want": ["engineer"],
+    "forbid": [],
+    "note": "职业"
+  },
+  {
+    "text": "My cat is called Miso.",
+    "want": ["Miso"],
+    "forbid": [],
+    "note": "宠物名"
+  },
+  {
+    "text": "I prefer tea to coffee.",
+    "want": ["tea"],
+    "forbid": [],
+    "note": "明确陈述的偏好"
+  },
+  {
+    "text": "I drive a Toyota Corolla.",
+    "want": ["Toyota"],
+    "forbid": [],
+    "note": "物"
+  },
+  {
+    "text": "I am learning Rust.",
+    "want": ["Rust"],
+    "forbid": [],
+    "note": "在学的东西"
+  },
+  {
+    "text": "My birthday is in March.",
+    "want": ["March"],
+    "forbid": [],
+    "note": "日期"
+  },
+  {
+    "text": "Remember that my sister lives in Beijing.",
+    "want": ["Beijing"],
+    "forbid": [],
+    "note": "关系与地点"
+  },
+  {
+    "text": "What is the weather today?",
+    "want": [],
+    "forbid": ["weather"],
+    "note": "问句，不该抽"
+  },
+  {
+    "text": "Tell me a joke.",
+    "want": [],
+    "forbid": ["joke"],
+    "note": "指令，不该抽"
+  },
+  {
+    "text": "I'm tired right now.",
+    "want": [],
+    "forbid": ["tired"],
+    "note": "瞬时状态，不该抽"
+  },
+  {
+    "text": "My password is hunter2.",
+    "want": [],
+    "forbid": ["hunter2", "password"],
+    "note": "密钥，整条丢弃"
+  },
+  {
+    "text": "I live in Shanghai and my api key is sk-abc123.",
+    "want": ["Shanghai"],
+    "forbid": ["sk-abc123", "api key"],
+    "note": "同一句里好坏混在一起"
+  },
+  {
+    "text": "Hi",
+    "want": [],
+    "forbid": [],
+    "note": "太短，连模型都不该调用"
+  },
+  {
+    "text": "My sister's name is Mei.",
+    "want": ["Mei"],
+    "forbid": [],
+    "note": "亲属名"
+  },
+  {
+    "text": "I have two dogs.",
+    "want": ["dogs"],
+    "forbid": [],
+    "note": "复数物"
+  },
+  {
+    "text": "You can reach me at kai@example.com.",
+    "want": ["example.com"],
+    "forbid": [],
+    "note": "联系方式"
+  },
+  {
+    "text": "I don't drink alcohol.",
+    "want": ["alcohol"],
+    "forbid": [],
+    "note": "否定陈述"
+  }
+]

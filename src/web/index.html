@@ -1,0 +1,369 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Aria · M1 probe</title>
+  <link rel="icon" href="data:,">
+  <style>
+    :root { color-scheme: dark; }
+    body {
+      margin: 0; padding: 1.2rem;
+      background: #101014; color: #d8d8e0;
+      font: 14px/1.6 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      display: flex; flex-direction: column; gap: .8rem;
+      height: 100vh; box-sizing: border-box;
+    }
+    header { display: flex; gap: 1rem; align-items: baseline; }
+    h1 { font-size: .85rem; font-weight: 600; letter-spacing: .12em; margin: 0; }
+    h2 { font-size: .75rem; font-weight: 600; letter-spacing: .1em; color: #8a8a9a;
+         margin: 0 0 .4rem; text-transform: uppercase; }
+    .label { color: #6f6f80; }
+    #state { color: #7ad0a0; }
+    #state.disconnected { color: #e0b060; }
+    main { display: grid; grid-template-columns: 1fr 20rem; gap: .8rem; flex: 1; min-height: 0; }
+    #chat { display: flex; flex-direction: column; gap: .6rem; min-height: 0; }
+    #log {
+      flex: 1; overflow-y: auto; border: 1px solid #24242c; border-radius: 4px;
+      padding: .8rem; display: flex; flex-direction: column; gap: .4rem;
+    }
+    aside { display: flex; flex-direction: column; gap: 1rem; min-height: 0; overflow-y: auto; }
+    .line { white-space: pre-wrap; }
+    .who { color: #6f6f80; margin-right: .6rem; }
+    .who.aria { color: #7ad0a0; }
+    .who.error { color: #e07070; }
+    form { display: flex; gap: .5rem; }
+    input {
+      flex: 1; padding: .5rem .7rem; border-radius: 4px;
+      border: 1px solid #2c2c36; background: #17171d; color: inherit; font: inherit;
+    }
+    input:focus { outline: 1px solid #3a3a48; }
+    button {
+      padding: .45rem .8rem; border-radius: 4px; border: 1px solid #2c2c36;
+      background: #1d1d25; color: inherit; font: inherit; cursor: pointer;
+    }
+    button:hover { background: #262630; }
+    #probes { display: grid; grid-template-columns: 1fr 1fr; gap: .35rem; }
+    #timeline .ep { border: 1px solid #24242c; border-radius: 4px; padding: .35rem .5rem; margin-bottom: .35rem; }
+    #timeline summary { cursor: pointer; color: #b0b0c0; }
+    #timeline .ep-meta { color: #6f6f80; font-size: .75rem; }
+    #timeline .ep-body { white-space: pre-wrap; color: #9a9aaa; margin-top: .3rem; }
+    #memories .mem { border: 1px solid #24242c; border-radius: 4px; padding: .35rem .5rem; margin-bottom: .35rem; }
+    #memories .mem-text { color: #b0b0c0; }
+    #memories .mem-actions { display: flex; gap: .3rem; margin-top: .3rem; }
+    #memories .mem-actions button { padding: .15rem .5rem; font-size: .75rem; }
+    .hint { color: #6f6f80; font-size: .8rem; margin: .3rem 0 0; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>ARIA · M1 PROBE</h1>
+    <span class="label">state</span><span id="state">—</span>
+    <a href="/console/" style="margin-left:auto;color:#7ad0a0;font-size:.75rem;letter-spacing:.08em">console →</a>
+  </header>
+
+  <main>
+    <section id="chat">
+      <div id="log"></div>
+      <form id="composer">
+        <input id="text" autocomplete="off" placeholder="type in English and press Enter" autofocus>
+        <button type="submit">send</button>
+      </form>
+    </section>
+
+    <aside>
+      <section>
+      <section>
+        <h2>memory</h2>
+        <div id="memories"></div>
+      </section>
+
+      <section>
+        <h2>timeline</h2>
+        <div id="timeline"></div>
+      </section>
+
+      <section>
+        <h2>probe</h2>
+        <div id="probes"></div>
+        <p class="hint">每次点击先复位，再按事件序列推进。界面只反映 aria.state。</p>
+      </section>
+    </aside>
+  </main>
+
+  <script>
+    const stateEl = document.getElementById("state");
+    const logEl = document.getElementById("log");
+    const probesEl = document.getElementById("probes");
+    const timelineEl = document.getElementById("timeline");
+    const memoriesEl = document.getElementById("memories");
+    const form = document.getElementById("composer");
+    const input = document.getElementById("text");
+
+    let turnId = null;
+    let lineEl = null;
+
+    const audio = new Audio();
+    const audioQueue = [];
+    let playing = null;
+
+    function addLine(who, text) {
+      const line = document.createElement("div");
+      line.className = "line";
+      const tag = document.createElement("span");
+      tag.className = "who " + who;
+      tag.textContent = who;
+      const body = document.createElement("span");
+      body.textContent = text;
+      line.append(tag, body);
+      logEl.append(line);
+      logEl.scrollTop = logEl.scrollHeight;
+      return body;
+    }
+
+    let lastState = "—";
+
+    function setState(value) {
+      lastState = value;
+      stateEl.textContent = value;
+      stateEl.classList.remove("disconnected");
+    }
+
+    function markDisconnected() {
+      stateEl.textContent = lastState + " (disconnected)";
+      stateEl.classList.add("disconnected");
+    }
+
+    async function calibrate() {
+      try {
+        const r = await fetch("/state");
+        setState((await r.json()).state);
+      } catch (e) {
+        markDisconnected();
+      }
+    }
+
+
+    async function loadHistory() {
+      try {
+        const r = await fetch("/history?limit=20");
+        const { turns } = await r.json();
+        if (!turns.length) return;
+        for (const turn of turns) {
+          if (turn.user) addLine("master", turn.user);
+          if (turn.aria) addLine("aria", turn.aria);
+        }
+        const divider = document.createElement("div");
+        divider.className = "line hint";
+        divider.textContent = "— earlier —";
+        logEl.append(divider);
+      } catch (e) {
+      }
+    }
+
+
+    function renderEpisode(ep) {
+      const details = document.createElement("details");
+      details.className = "ep";
+
+      const summary = document.createElement("summary");
+      summary.textContent = ep.title || "(untitled)";
+
+      const meta = document.createElement("div");
+      meta.className = "ep-meta";
+      meta.textContent = (ep.at || "").replace("T", " ").replace("Z", "");
+
+      const body = document.createElement("div");
+      body.className = "ep-body";
+      body.textContent = ep.summary || "";
+
+      details.append(summary, meta, body);
+      return details;
+    }
+
+    async function loadTimeline() {
+      try {
+        const r = await fetch("/timeline?limit=20");
+        const { episodes } = await r.json();
+        timelineEl.replaceChildren(...episodes.map(renderEpisode));
+      } catch (e) {
+      }
+    }
+
+
+    function renderMemory(mem) {
+      const row = document.createElement("div");
+      row.className = "mem";
+
+      const text = document.createElement("div");
+      text.className = "mem-text";
+      text.textContent = mem.content;
+
+      const actions = document.createElement("div");
+      actions.className = "mem-actions";
+
+      const edit = document.createElement("button");
+      edit.type = "button";
+      edit.textContent = "edit";
+      edit.addEventListener("click", async () => {
+        const next = prompt("Edit memory", mem.content);
+        if (!next || next === mem.content) return;
+        await fetch(`/memories/${mem.id}`, {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ content: next }),
+        });
+        loadMemories();
+      });
+
+      const archive = document.createElement("button");
+      archive.type = "button";
+      archive.textContent = "archive";
+      archive.addEventListener("click", async () => {
+        await fetch(`/memories/${mem.id}`, { method: "DELETE" });
+        loadMemories();
+      });
+
+      const reject = document.createElement("button");
+      reject.type = "button";
+      reject.textContent = "wrong";
+      reject.addEventListener("click", async () => {
+        await fetch(`/memories/${mem.id}/reject`, { method: "POST" });
+        loadMemories();
+      });
+
+      actions.append(edit, archive, reject);
+      row.append(text, actions);
+      return row;
+    }
+
+    async function loadMemories() {
+      try {
+        const r = await fetch("/memories?status=active&limit=20");
+        const { memories } = await r.json();
+        memoriesEl.replaceChildren(...memories.map(renderMemory));
+      } catch (e) {
+      }
+    }
+
+
+    function playNext() {
+      if (playing || audioQueue.length === 0) return;
+      playing = audioQueue.shift();
+      audio.src = playing.url;
+      audio.play().catch((e) => console.warn("audio blocked:", e.message));
+    }
+
+    function enqueueSpeech(chunk) {
+      audioQueue.push(chunk);
+      playNext();
+    }
+
+    function stopAudio() {
+      audioQueue.length = 0;
+      playing = null;
+      audio.pause();
+      audio.removeAttribute("src");
+    }
+
+    audio.addEventListener("ended", () => {
+      const done = playing;
+      playing = null;
+      if (done) {
+        fetch(`/utterance/${done.utterance_id}/done`, { method: "POST" }).catch(() => {});
+      }
+      playNext();
+    });
+
+
+    const PROBES = [
+      { label: "idle", steps: [] },
+      { label: "thinking", steps: [{ action: "user_input", text: "probe" }] },
+      { label: "speaking", steps: [
+        { action: "user_input", text: "probe" }, { action: "text_done" }] },
+    ];
+
+    async function runProbe(probe) {
+      await fetch("/probe/reset", { method: "POST" });
+      for (const step of probe.steps) {
+        await fetch("/probe/event", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(step),
+        });
+      }
+    }
+
+    for (const probe of PROBES) {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.textContent = probe.label;
+      b.addEventListener("click", () => runProbe(probe));
+      probesEl.append(b);
+    }
+
+
+    function connect() {
+      const source = new EventSource("/events");
+
+      source.onopen = calibrate;
+      source.onerror = markDisconnected;
+
+      source.addEventListener("aria.state", (e) => {
+        const value = JSON.parse(e.data).state;
+        setState(value);
+        if (value === "idle") {
+          loadTimeline();
+          loadMemories();
+        }
+      });
+
+      source.addEventListener("turn.received", (e) => {
+        const d = JSON.parse(e.data);
+        turnId = d.turn_id;
+        lineEl = addLine("aria", "");
+      });
+
+      source.addEventListener("text.delta", (e) => {
+        const d = JSON.parse(e.data);
+        if (d.turn_id !== turnId || !lineEl) return;
+        lineEl.textContent += d.delta;
+        logEl.scrollTop = logEl.scrollHeight;
+      });
+
+      source.addEventListener("turn.cancelled", (e) => {
+        const d = JSON.parse(e.data);
+        if (d.turn_id === turnId) {
+          turnId = null;
+          lineEl = null;
+          stopAudio();
+        }
+      });
+
+      source.addEventListener("speech.chunk", (e) => enqueueSpeech(JSON.parse(e.data)));
+
+      source.addEventListener("aria.error", (e) => {
+        addLine("error", JSON.parse(e.data).message_for_aria);
+      });
+    }
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const text = input.value.trim();
+      if (!text) return;
+      input.value = "";
+      addLine("master", text);
+      stopAudio();
+      const r = await fetch("/turn", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ text }),
+      });
+      if (!r.ok) addLine("error", "turn rejected: " + (await r.text()));
+    });
+
+    loadTimeline();
+    loadMemories();
+    loadHistory().then(connect);
+  </script>
+</body>
+</html>

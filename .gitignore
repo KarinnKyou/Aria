@@ -1,0 +1,36 @@
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Runtime data: database, models, llama.cpp, logs, audio, artifacts, snapshots
+var/
+
+# Aria's own workspace: user files, backups and the ops log, not source
+workspace/
+
+# Desktop shell
+app/node_modules/
+app/dist/
+
+# Frontend
+frontend/node_modules/
+frontend/dist/
+frontend/test-results/
+frontend/playwright-report/
+frontend/e2e/screenshots/
+frontend/e2e/frames.json
+*.tsbuildinfo
+
+# MiSans webfont: not redistributed, see frontend/public/fonts/README.md
+frontend/public/fonts/*.woff2
+MiSans*.zip
+
+# Local source snapshots; git history replaces them
+archive/
+
+# OS noise
+Thumbs.db
+desktop.ini
+.DS_Store

@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aria · boot</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #0b0b0c; overflow: hidden; }
+  html[data-theme="light"], html[data-theme="light"] body { background: #e5e3df; }
+  #console-host {
+    position: fixed; inset: 0; width: 100%; height: 100%;
+    display: block; border: 0;
+    background: #0b0b0c;
+    z-index: 2147482999;
+  }
+  html[data-theme="light"] #console-host { background: #e5e3df; }
+  #shell-drag {
+    position: fixed; top: 0; left: 0; right: 0; height: 26px;
+    z-index: 2147483647;
+    -webkit-app-region: drag;
+    background: transparent;
+  }
+  #shell-drag[hidden] { display: none; }
+  #handoff-flash {
+    position: fixed; inset: 0; background: #fff; opacity: 0;
+    pointer-events: none; z-index: 2147483001;
+  }
+  #dsu-splash-error {
+    position: fixed; left: 50%; bottom: 9%; z-index: 2147483002;
+    width: min(680px, 78vw); transform: translateX(-50%);
+    padding: 16px 18px; border: 1px solid rgba(255, 120, 100, .55);
+    background: rgba(10, 10, 12, .9); color: #f2f1ee;
+    font: 12px/1.6 "Cascadia Code", Consolas, monospace;
+    white-space: pre-wrap; display: none;
+  }
+  #dsu-splash-error b { display: block; margin-bottom: 6px; color: #ff9c88; letter-spacing: .12em; }
+</style>
+<link rel="stylesheet" href="./splash.css">
+</head>
+<body>
+  <iframe id="console-host" title="Aria console"
+          allow="microphone; autoplay; clipboard-read; clipboard-write"></iframe>
+  <div id="dsu-startup-root" class="dsu-root dsu-boot"></div>
+  <div id="shell-drag" hidden></div>
+  <div id="handoff-flash"></div>
+  <div id="dsu-splash-error"><b>ARIA STARTUP FAILED</b><span></span></div>
+  <script>
+    (function () {
+      var query = new URLSearchParams(location.search);
+      var mode = query.get("theme") || "system";
+      if (mode !== "light" && mode !== "dark" && mode !== "system") mode = "system";
+      var dark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+      document.documentElement.dataset.theme = mode === "system" ? (dark ? "dark" : "light") : mode;
+      document.documentElement.dataset.themeSource = mode === "system" ? "system" : "flag";
+      window.__DSH_STARTUP__ = {
+        enabled: true,
+        mode: "always",
+        theme: mode,
+        speed: 1,
+        requireInteraction: true,
+        allowSkip: false,
+        sound: true,
+        voice: true,
+        voiceSource: "asset",
+        sfx: "audio",
+        glass: false,
+        assetBase: "./assets/",
+        onThemeChange: function (theme, source) {
+          document.documentElement.dataset.theme = theme;
+          document.documentElement.dataset.themeSource = source;
+        }
+      };
+    })();
+  </script>
+  <script src="./splash.js"></script>
+</body>
+</html>

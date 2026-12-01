@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>ARIA · scope · live</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #0a0b0d; color: #c7ccd8;
+    font: 12px/1.5 "Segoe UI", system-ui, sans-serif; }
+  .wrap { padding: 18px 22px; }
+  .hd { display: flex; align-items: baseline; gap: 14px; font-size: 9.5px;
+    letter-spacing: .16em; text-transform: uppercase; color: rgba(199,204,216,.34); }
+  .hd b { color: rgba(199,204,216,.72); font-family: Consolas, monospace;
+    font-weight: 500; letter-spacing: .04em; }
+  .panel { margin-top: 10px; border: 1px solid #24262b; background: #0d0e11; padding: 8px 10px 6px; }
+  .panel h3 { margin: 0 0 5px; font-size: 9px; font-weight: 800; letter-spacing: 1.3px;
+    color: #e6e8ec; }
+  canvas { display: block; width: 100%; }
+  .cap { margin-top: 5px; font-size: 8.5px; color: #6b6f78; }
+  .idle { color: rgba(199,204,216,.28); font-size: 11px; padding: 26px 0; text-align: center; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hd">
+    <span>aria · scope · live</span>
+    <b id="stat">waiting</b>
+  </div>
+  <div class="panel">
+    <h3>VALIDATION / SAMPLE BUFFER</h3>
+    <canvas id="cv" height="150"></canvas>
+    <div class="cap">SURPRISAL = −log10 p（越高越犹豫） · INTERVAL = 相邻 token 间隔 · ENTROPY = top-4 候选熵</div>
+  </div>
+</div>
+<script src="live.js"></script>
+</body>
+</html>
+
+
